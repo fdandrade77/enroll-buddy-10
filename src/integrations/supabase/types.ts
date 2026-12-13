@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.1"
   }
   public: {
     Tables: {
@@ -24,6 +24,7 @@ export type Database = {
           status: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           data_pagamento?: string | null
@@ -73,6 +74,7 @@ export type Database = {
           valor_parcela_curso: number
           vendedor_id: string
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           data_pagamento?: string | null
@@ -122,6 +124,7 @@ export type Database = {
           criado_em: string
           valor: string
         }
+        ComputedFields: never
         Insert: {
           chave: string
           criado_em?: string
@@ -143,6 +146,7 @@ export type Database = {
           tipo: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           curso_id: string
@@ -180,6 +184,7 @@ export type Database = {
           slug: string
           valor_total: number
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           comissao_primeira_parcela: number
@@ -211,6 +216,7 @@ export type Database = {
           tipo: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           descricao?: string | null
@@ -246,6 +252,7 @@ export type Database = {
           nome: string
           slug: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           chave_pix: string
@@ -281,6 +288,7 @@ export type Database = {
           vendedor_id: string | null
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           cpf: string
           criado_em?: string
@@ -346,6 +354,7 @@ export type Database = {
           nome: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           criado_em?: string
@@ -370,6 +379,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -398,6 +408,7 @@ export type Database = {
           user_id: string
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           chave_pix: string
           cnpj?: string | null
