@@ -16,10 +16,10 @@
 
 ## Alertas de segurança selecionados
 
-- [ ] Proteger as três exportações contra fórmulas maliciosas
-- [ ] Autenticar notificações automáticas e usar somente dados da matrícula salva
-- [ ] Impedir matrícula pública marcada como paga e consultas de papéis de terceiros
-- [ ] Desativar a criação pública do primeiro administrador
-- [ ] Remover detalhes internos dos erros de cadastro de vendedor
-- [ ] Proteger os materiais e manter acesso autorizado com links temporários
-- [ ] Testar as correções e atualizar somente os doze alertas selecionados
+- [x] Proteger as três exportações contra fórmulas maliciosas
+- [x] Autenticar notificações automáticas e usar somente dados da matrícula salva
+- [x] Impedir matrícula pública marcada como paga e consultas de papéis de terceiros
+- [x] Desativar a criação pública do primeiro administrador
+- [x] Remover detalhes internos dos erros de cadastro de vendedor
+- [x] Proteger os materiais e manter acesso autorizado com links temporários
+- [x] Testar as correções e atualizar somente os doze alertas selecionados
