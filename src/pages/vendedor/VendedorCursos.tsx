@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { materialUrl } from "@/lib/course-materials";
 import { BookOpen, Download, FileText, Copy, Link2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
@@ -49,6 +50,19 @@ export default function VendedorCursos() {
   }, [user]);
 
   const getMateriais = (cursoId: string) => materiais.filter((m) => m.curso_id === cursoId);
+
+  const openMaterial = async (mat: Material) => {
+    const tab = window.open("about:blank", "_blank");
+    if (tab) tab.opener = null;
+    try {
+      const url = await materialUrl(mat.url);
+      if (tab) tab.location.href = url;
+      else toast.error("Permita abrir novas abas para visualizar o material");
+    } catch {
+      tab?.close();
+      toast.error("Não foi possível abrir o material");
+    }
+  };
 
   const buildLink = (slug: string) =>
     `${window.location.origin}/r/${codigoRef}/${slug}`;
@@ -114,10 +128,8 @@ export default function VendedorCursos() {
                           <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
                           <span className="text-sm text-foreground truncate">{mat.nome_arquivo}</span>
                         </div>
-                        <Button size="sm" variant="ghost" asChild>
-                          <a href={mat.url} target="_blank" rel="noopener noreferrer" download>
+                        <Button size="sm" variant="ghost" aria-label={`Baixar ${mat.nome_arquivo}`} onClick={() => openMaterial(mat)}>
                             <Download className="h-4 w-4" />
-                          </a>
                         </Button>
                       </div>
                     ))}

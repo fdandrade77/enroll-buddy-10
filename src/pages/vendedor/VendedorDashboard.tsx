@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { buildSafeCsv } from "@/lib/csv";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { StatCard } from "@/components/StatCard";
@@ -149,7 +150,7 @@ export default function VendedorDashboard() {
       calcComissao(m).toFixed(2), m.status,
       new Date(m.criado_em).toLocaleDateString("pt-BR"),
     ]);
-    const csv = [headers, ...rows].map((r) => r.join(";")).join("\n");
+    const csv = buildSafeCsv([headers, ...rows]);
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);

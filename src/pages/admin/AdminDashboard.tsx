@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { buildSafeCsv } from "@/lib/csv";
 import { supabase } from "@/integrations/supabase/client";
 import { StatCard } from "@/components/StatCard";
 import { FileText, CheckCircle, XCircle, DollarSign, TrendingUp, ClipboardList, Receipt, Trash2, Users, UserCheck, ArrowUpDown } from "lucide-react";
@@ -172,7 +173,7 @@ export default function AdminDashboard() {
       }
     });
 
-    const csv = [headers, ...rows].map((r) => r.join(";")).join("\n");
+    const csv = buildSafeCsv([headers, ...rows]);
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);

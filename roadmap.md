@@ -13,3 +13,13 @@
 - [ ] Restabelecer o domínio próprio — depende da confirmação do usuário e de plano compatível na conexão de domínio
 - [x] Concluir análise aprofundada de segurança — encontrados alertas adicionais, separados do problema de acesso pelo domínio
 - [ ] Validar painel com conta administrativa autorizada — a conta disponível para o teste não tem acesso ao painel
+
+## Alertas de segurança selecionados
+
+- [ ] Proteger as três exportações contra fórmulas maliciosas
+- [ ] Autenticar notificações automáticas e usar somente dados da matrícula salva
+- [ ] Impedir matrícula pública marcada como paga e consultas de papéis de terceiros
+- [ ] Desativar a criação pública do primeiro administrador
+- [ ] Remover detalhes internos dos erros de cadastro de vendedor
+- [ ] Proteger os materiais e manter acesso autorizado com links temporários
+- [ ] Testar as correções e atualizar somente os doze alertas selecionados

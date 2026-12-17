@@ -8,18 +8,8 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
-const MatriculaSchema = z.object({
-  id: z.string().uuid(),
-  nome_completo: z.string().min(1).max(255),
-  curso_id: z.string().uuid().nullable().optional(),
-  vendedor_id: z.string().uuid().nullable().optional(),
-  cpf: z.string().max(30).nullable().optional(),
-  email: z.string().email().max(320).nullable().optional(),
-  whatsapp: z.string().max(30).nullable().optional(),
-  data_vencimento: z.string().max(30).nullable().optional(),
-  tipo_pagamento: z.string().max(40).nullable().optional(),
-  quantidade_parcelas: z.number().int().positive().nullable().optional(),
-  valor_total: z.number().finite().nonnegative(),
+const NotificationSchema = z.object({
+  record: z.object({ id: z.string().uuid() }),
 })
 
 Deno.serve(async (req) => {
@@ -28,23 +18,39 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const payload = await req.json();
-    const parsed = MatriculaSchema.safeParse(payload?.record ?? payload)
-    if (!parsed.success) {
-      console.error('Invalid matricula payload', parsed.error.flatten().fieldErrors)
-      return new Response(JSON.stringify({ ok: false, error: 'invalid payload' }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    if (req.method !== "POST") {
+      return new Response(JSON.stringify({ error: "method not allowed" }), { status: 405, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
-
-    const record = parsed.data
-
+    const token = req.headers.get("x-notification-token");
+    if (!token || !z.string().uuid().safeParse(token).success) {
+      return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+    const parsed = NotificationSchema.safeParse(await req.json());
+    if (!parsed.success) {
+      return new Response(JSON.stringify({ error: "invalid payload" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const adminEmailFallback = Deno.env.get("ADMIN_EMAIL");
-
     const supabase = createClient(supabaseUrl, serviceRoleKey);
+    // A per-enrollment credential generated only by the database trigger.
+    const { data: job, error: jobError } = await supabase
+      .from("matricula_notification_jobs")
+      .select("matricula_id")
+      .eq("matricula_id", parsed.data.record.id)
+      .eq("token", token)
+      .gt("expires_at", new Date().toISOString())
+      .maybeSingle();
+    if (jobError || !job) {
+      return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+    // Never trust supplied student, seller or course details.
+    const { data: record, error: recordError } = await supabase.from("matriculas")
+      .select("id,nome_completo,curso_id,vendedor_id,cpf,email,whatsapp,data_vencimento,tipo_pagamento,quantidade_parcelas,valor_total")
+      .eq("id", job.matricula_id).single();
+    if (recordError || !record) {
+      return new Response(JSON.stringify({ error: "enrollment unavailable" }), { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
 
     // Read recipient(s) from configuracoes table; fallback to ADMIN_EMAIL secret
     let recipientsRaw = "";
@@ -136,6 +142,8 @@ Deno.serve(async (req) => {
       results.push(result)
     }
 
+    // Consume authorization after a successful, idempotent delivery.
+    await supabase.from("matricula_notification_jobs").delete().eq("matricula_id", record.id).eq("token", token);
     console.log('Matricula notification processed', {
       matricula_id: record.id,
       sent: results.length,

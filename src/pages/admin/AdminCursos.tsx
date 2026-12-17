@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { materialPath, materialUrl } from "@/lib/course-materials";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -164,14 +165,12 @@ export default function AdminCursos() {
       const { error: uploadError } = await supabase.storage.from("curso-materiais").upload(filePath, file);
       if (uploadError) { toast.error(`Erro ao enviar ${file.name}: ${uploadError.message}`); continue; }
 
-      const { data: urlData } = supabase.storage.from("curso-materiais").getPublicUrl(filePath);
-
       const tipo = ["png", "jpg", "jpeg", "webp"].includes(ext ?? "") ? "image" : ["pdf", "docx", "doc"].includes(ext ?? "") ? "pdf" : "text";
 
       await supabase.from("curso_materiais").insert({
         curso_id: materiaisOpen,
         nome_arquivo: file.name,
-        url: urlData.publicUrl,
+        url: filePath,
         tipo,
       });
     }
@@ -196,16 +195,27 @@ export default function AdminCursos() {
   };
 
   const deleteMaterial = async (mat: MaterialRow) => {
-    const urlParts = mat.url.split("/curso-materiais/");
-    if (urlParts[1]) {
-      await supabase.storage.from("curso-materiais").remove([decodeURIComponent(urlParts[1])]);
-    }
+    const { error } = await supabase.storage.from("curso-materiais").remove([materialPath(mat.url)]);
+    if (error) { toast.error("Não foi possível excluir o material"); return; }
     await supabase.from("curso_materiais").delete().eq("id", mat.id);
     toast.success("Material excluído");
     if (materiaisOpen) fetchMateriais(materiaisOpen);
   };
 
   const materiaisCursoNome = cursos.find((c) => c.id === materiaisOpen)?.nome ?? "";
+
+  const openMaterial = async (mat: MaterialRow) => {
+    const tab = window.open("about:blank", "_blank");
+    if (tab) tab.opener = null;
+    try {
+      const url = await materialUrl(mat.url);
+      if (tab) tab.location.href = url;
+      else toast.error("Permita abrir novas abas para visualizar o material");
+    } catch {
+      tab?.close();
+      toast.error("Não foi possível abrir o material");
+    }
+  };
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -348,9 +358,9 @@ export default function AdminCursos() {
                   <div key={mat.id} className="flex items-center justify-between bg-muted/50 rounded-lg px-3 py-2">
                     <div className="flex items-center gap-2 min-w-0">
                       {mat.tipo === "image" ? <Image className="h-4 w-4 text-muted-foreground shrink-0" /> : <FileText className="h-4 w-4 text-muted-foreground shrink-0" />}
-                      <a href={mat.url} target="_blank" rel="noopener noreferrer" className="text-sm text-primary hover:underline truncate">
+                      <button onClick={() => openMaterial(mat)} className="text-sm text-primary hover:underline truncate">
                         {mat.nome_arquivo}
-                      </a>
+                      </button>
                     </div>
                     <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-destructive shrink-0" onClick={() => deleteMaterial(mat)}>
                       <X className="h-3.5 w-3.5" />

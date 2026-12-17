@@ -271,6 +271,33 @@ export type Database = {
         }
         Relationships: []
       }
+      matricula_notification_jobs: {
+        Row: {
+          expires_at: string
+          matricula_id: string
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          expires_at?: string
+          matricula_id: string
+          token?: string
+        }
+        Update: {
+          expires_at?: string
+          matricula_id?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "matricula_notification_jobs_matricula_id_fkey"
+            columns: ["matricula_id"]
+            isOneToOne: true
+            referencedRelation: "matriculas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       matriculas: {
         Row: {
           cpf: string

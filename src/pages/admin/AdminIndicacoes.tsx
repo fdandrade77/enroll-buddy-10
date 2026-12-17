@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { buildSafeCsv } from "@/lib/csv";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -167,7 +168,7 @@ export default function AdminIndicacoes() {
         cb?.status ?? "sem cashback",
       ];
     });
-    const csv = [headers, ...rows].map((r) => r.join(";")).join("\n");
+    const csv = buildSafeCsv([headers, ...rows]);
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
