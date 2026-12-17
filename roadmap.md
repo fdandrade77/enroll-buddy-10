@@ -11,5 +11,5 @@
 - [x] Testar entrada e matrícula pública na prévia e no endereço publicado Lovable
 - [x] Identificar falha de conexão segura no domínio próprio e ausência de vínculo com este projeto
 - [ ] Restabelecer o domínio próprio — depende da confirmação do usuário e de plano compatível na conexão de domínio
-- [ ] Concluir análise aprofundada de segurança — aguarda resultado da verificação iniciada
+- [x] Concluir análise aprofundada de segurança — encontrados alertas adicionais, separados do problema de acesso pelo domínio
 - [ ] Validar painel com conta administrativa autorizada — a conta disponível para o teste não tem acesso ao painel
