@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { enrollmentCommission, enrollmentInstallmentValue } from "@/lib/commission";
+import { enrollmentCommission, enrollmentInstallmentValue, sellerNetCommission } from "@/lib/commission";
 
 const enrollment = (status: string, modelo = "parcelado") => ({
   status,
@@ -28,5 +28,10 @@ describe("commission from the enrollment payment button", () => {
     const cash = { ...enrollment("pago"), tipo_pagamento: "a_vista", quantidade_parcelas: null };
     expect(enrollmentInstallmentValue(cash)).toBe(1920);
     expect(enrollmentCommission(cash)).toBe(288);
+  });
+
+  it("deducts the informed monthly traffic from the seller commission", () => {
+    expect(sellerNetCommission(28.8, 10)).toBe(18.8);
+    expect(sellerNetCommission(28.8, 0)).toBe(28.8);
   });
 });

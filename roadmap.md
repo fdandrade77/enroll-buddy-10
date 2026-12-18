@@ -1,10 +1,15 @@
 # Roadmap
 
+## Correção do tráfego no fechamento
+
+- [x] Restaurar somente o campo de tráfego mensal e seu desconto no líquido, mantendo despesas e parcelas de comissão fora do painel
+- [x] Validar o cálculo, a compilação e o funcionamento no painel — 50 testes passaram; tráfego de R$ 10,00 sobre comissão de R$ 28,80 resultou em R$ 18,80 líquidos
+
 ## Fechamento simplificado por matrícula paga
 
 - [x] Mover o fechamento para logo abaixo dos filtros e reduzir o menu lateral administrativo
 - [x] Calcular uma comissão imediata por matrícula paga e zero para matrícula não paga
-- [x] Remover os controles de parcelas de comissão, despesas e tráfego do fechamento
+- [x] Remover os controles de parcelas de comissão e despesas do fechamento
 - [x] Alinhar a visão do vendedor e a exportação à nova regra, preservando os registros históricos
 - [x] Validar testes, compilação e comportamento no painel — 49 testes e simulação do botão, layout e CSV passaram
 

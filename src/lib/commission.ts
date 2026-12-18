@@ -22,3 +22,8 @@ export function enrollmentCommission(matricula: any, vendedor = matricula.vended
   const percentual = Number(vendedor?.comissao_percentual ?? 15);
   return roundMoney(enrollmentInstallmentValue(matricula) * percentual / 100);
 }
+
+/** Monthly traffic is the only deduction in the seller settlement. */
+export function sellerNetCommission(comissao: number, trafego: number): number {
+  return roundMoney(comissao - trafego);
+}

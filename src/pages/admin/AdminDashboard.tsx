@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { enrollmentExportCsv, readExportPages } from "@/lib/enrollment-export";
-import { enrollmentCommission } from "@/lib/commission";
+import { enrollmentCommission, sellerNetCommission } from "@/lib/commission";
 import { supabase } from "@/integrations/supabase/client";
 import { StatCard } from "@/components/StatCard";
 import { FileText, CheckCircle, XCircle, DollarSign, TrendingUp, Users, UserCheck, ArrowUpDown } from "lucide-react";
@@ -22,6 +22,7 @@ export default function AdminDashboard() {
   const [exporting, setExporting] = useState(false);
   const [sortField, setSortField] = useState<string>("");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+  const [trafegoMes, setTrafegoMes] = useState<Record<string, string>>({});
 
   const fetchData = async () => {
     const [mRes, vRes, cRes] = await Promise.all([
@@ -121,6 +122,8 @@ export default function AdminDashboard() {
     const ms = filteredVendedores.filter((m) => m.vendedor_id === v.id);
     const pagas = ms.filter(m => m.status === "pago").length;
     const comissao = ms.reduce((sum, m) => sum + enrollmentCommission(m), 0);
+    const trafego = Math.max(0, parseFloat(trafegoMes[v.id] || "0") || 0);
+    const liquido = sellerNetCommission(comissao, trafego);
 
     return {
       id: v.id,
@@ -130,10 +133,12 @@ export default function AdminDashboard() {
       modelo: v.modelo_comissao ?? "fixo",
       percentual: v.comissao_percentual ?? 15,
       comissao,
+      trafego,
+      liquido,
     };
   }).filter((v) => v.count > 0);
 
-  const totalAPagarDia17 = comissaoPorVendedor.reduce((sum, v) => sum + v.comissao, 0);
+  const totalAPagarDia17 = comissaoPorVendedor.reduce((sum, v) => sum + v.liquido, 0);
 
   const toggleSort = (field: string) => {
     if (sortField === field) {
@@ -303,7 +308,7 @@ export default function AdminDashboard() {
           {comissaoPorVendedor.length > 0 && (
             <div className="bg-card border border-border rounded-xl p-6">
               <h2 className="text-lg font-semibold text-foreground">Fechamento dia 17 — A Pagar por Vendedor</h2>
-              <p className="text-sm text-muted-foreground mt-1 mb-4">Cada matrícula paga representa uma parcela e entra automaticamente na comissão.</p>
+              <p className="text-sm text-muted-foreground mt-1 mb-4">Cada matrícula paga entra automaticamente na comissão. O tráfego informado é descontado do líquido.</p>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
@@ -311,7 +316,9 @@ export default function AdminDashboard() {
                       <th className="text-left p-3 text-muted-foreground font-medium">Vendedor</th>
                       <th className="text-left p-3 text-muted-foreground font-medium">Modelo</th>
                       <th className="text-left p-3 text-muted-foreground font-medium">Matrículas pagas</th>
-                      <th className="text-left p-3 text-muted-foreground font-medium">Comissão a pagar</th>
+                      <th className="text-left p-3 text-muted-foreground font-medium">Comissão</th>
+                      <th className="text-left p-3 text-muted-foreground font-medium">Tráfego do mês</th>
+                      <th className="text-left p-3 text-muted-foreground font-medium">Líquido dia 17</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -326,7 +333,20 @@ export default function AdminDashboard() {
                           </span>
                         </td>
                         <td className="p-3 text-foreground">{v.pagas} de {v.count}</td>
-                        <td className="p-3 font-bold text-success">R$ {v.comissao.toFixed(2)}</td>
+                        <td className="p-3 text-foreground">R$ {v.comissao.toFixed(2)}</td>
+                        <td className="p-3">
+                          <Input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            placeholder="R$ 0,00"
+                            aria-label={`Tráfego do mês de ${v.nome}`}
+                            className="h-8 w-28"
+                            value={trafegoMes[v.id] ?? ""}
+                            onChange={(e) => setTrafegoMes(current => ({ ...current, [v.id]: e.target.value }))}
+                          />
+                        </td>
+                        <td className={`p-3 font-bold ${v.liquido >= 0 ? "text-success" : "text-destructive"}`}>R$ {v.liquido.toFixed(2)}</td>
                       </tr>
                     ))}
                   </tbody>
