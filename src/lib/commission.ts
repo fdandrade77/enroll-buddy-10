@@ -9,15 +9,15 @@ export function enrollmentInstallmentValue(matricula: any): number {
 }
 
 /**
- * A paid enrollment generates one commission; an unpaid enrollment generates none.
- * Fixed sellers use the course commission, while percentage sellers use one installment.
+ * Fixed sellers earn the course commission per sale, regardless of payment status.
+ * Percentage sellers earn a commission on one installment only when paid.
  */
 export function enrollmentCommission(matricula: any, vendedor = matricula.vendedores): number {
-  if (matricula.status !== "pago") return 0;
-
   if ((vendedor?.modelo_comissao ?? "fixo") === "fixo") {
     return roundMoney(Number(matricula.cursos?.comissao_primeira_parcela ?? 0));
   }
+
+  if (matricula.status !== "pago") return 0;
 
   const percentual = Number(vendedor?.comissao_percentual ?? 15);
   return roundMoney(enrollmentInstallmentValue(matricula) * percentual / 100);

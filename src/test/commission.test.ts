@@ -15,13 +15,23 @@ describe("commission from the enrollment payment button", () => {
     expect(enrollmentCommission(enrollment("pago"))).toBe(28.8);
   });
 
-  it("gives no commission when the enrollment is not paid", () => {
+  it("gives no percentage commission when the enrollment is not paid", () => {
     expect(enrollmentCommission(enrollment("nao_pago"))).toBe(0);
-    expect(enrollmentCommission(enrollment("nao_pago", "fixo"))).toBe(0);
   });
 
   it("uses the fixed course commission for a paid fixed-model enrollment", () => {
     expect(enrollmentCommission(enrollment("pago", "fixo"))).toBe(150);
+  });
+
+  it("earns one fixed commission per sale even without payment", () => {
+    expect(enrollmentCommission(enrollment("nao_pago", "fixo"))).toBe(150);
+    const sales = [enrollment("pago", "fixo"), enrollment("nao_pago", "fixo")];
+    expect(sales.reduce((total, sale) => total + enrollmentCommission(sale), 0)).toBe(300);
+  });
+
+  it("preserves fixed commission when payment is removed, including the seller dashboard override", () => {
+    const sale = enrollment("pago", "fixo");
+    expect(enrollmentCommission({ ...sale, status: "nao_pago", vendedores: undefined }, sale.vendedores)).toBe(150);
   });
 
   it("uses the full amount for a cash payment", () => {

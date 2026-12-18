@@ -1,5 +1,10 @@
 # Roadmap
 
+## Comissão fixa por venda
+
+- [x] Contar comissão fixa em toda venda, independentemente do pagamento, mantendo percentual por pagamento e tráfego mensal
+- [x] Validar testes, compilação e fechamento no painel com dados simulados — 52 testes passaram; duas vendas não pagas geraram R$ 300,00, sem alteração ao alternar o pagamento
+
 ## Correção do tráfego no fechamento
 
 - [x] Restaurar somente o campo de tráfego mensal e seu desconto no líquido, mantendo despesas e parcelas de comissão fora do painel

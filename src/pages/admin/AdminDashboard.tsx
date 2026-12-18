@@ -61,9 +61,9 @@ export default function AdminDashboard() {
     const { error } = await supabase.from("matriculas").update({ status: newStatus }).eq("id", id);
     if (error) { toast.error("Erro ao atualizar status"); return; }
 
-    // O fechamento reage imediatamente: pago soma uma comissão e não pago a remove.
+    // O status altera a comissão percentual; a fixa continua contando por venda.
     setMatriculas(current => current.map(m => m.id === id ? { ...m, status: newStatus } : m));
-    toast.success(newStatus === "pago" ? "Pagamento confirmado e comissão adicionada" : "Pagamento removido e comissão retirada");
+    toast.success(newStatus === "pago" ? "Pagamento confirmado" : "Pagamento removido");
 
     // A regra de cashback das indicações continua inalterada.
     if (newStatus === "pago") {
@@ -308,14 +308,14 @@ export default function AdminDashboard() {
           {comissaoPorVendedor.length > 0 && (
             <div className="bg-card border border-border rounded-xl p-6">
               <h2 className="text-lg font-semibold text-foreground">Fechamento dia 17 — A Pagar por Vendedor</h2>
-              <p className="text-sm text-muted-foreground mt-1 mb-4">Cada matrícula paga entra automaticamente na comissão. O tráfego informado é descontado do líquido.</p>
+              <p className="text-sm text-muted-foreground mt-1 mb-4">Comissão fixa por venda, mesmo sem pagamento. Comissão percentual somente para matrículas pagas. O tráfego informado é descontado do líquido.</p>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-border">
                       <th className="text-left p-3 text-muted-foreground font-medium">Vendedor</th>
                       <th className="text-left p-3 text-muted-foreground font-medium">Modelo</th>
-                      <th className="text-left p-3 text-muted-foreground font-medium">Matrículas pagas</th>
+                      <th className="text-left p-3 text-muted-foreground font-medium">Vendas / Pagas</th>
                       <th className="text-left p-3 text-muted-foreground font-medium">Comissão</th>
                       <th className="text-left p-3 text-muted-foreground font-medium">Tráfego do mês</th>
                       <th className="text-left p-3 text-muted-foreground font-medium">Líquido dia 17</th>
@@ -329,10 +329,10 @@ export default function AdminDashboard() {
                           <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
                             v.modelo === "parcelado" ? "bg-blue-500/10 text-blue-600" : "bg-amber-500/10 text-amber-600"
                           }`}>
-                            {v.modelo === "parcelado" ? `${v.percentual}% por parcela` : "Fixo"}
+                            {v.modelo === "parcelado" ? `${v.percentual}% por parcela` : "Fixo por venda"}
                           </span>
                         </td>
-                        <td className="p-3 text-foreground">{v.pagas} de {v.count}</td>
+                        <td className="p-3 text-foreground">{v.modelo === "fixo" ? `${v.count} venda(s)` : `${v.pagas} de ${v.count}`}</td>
                         <td className="p-3 text-foreground">R$ {v.comissao.toFixed(2)}</td>
                         <td className="p-3">
                           <Input
