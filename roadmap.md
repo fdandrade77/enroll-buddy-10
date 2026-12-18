@@ -1,5 +1,13 @@
 # Roadmap
 
+## Três alertas de preço e acesso selecionados
+
+- [x] Derivar o preço de novas matrículas públicas do curso, preservando descontos administrativos e registros existentes
+- [x] Exigir vendedor ativo para consultar alunos, comissões e materiais
+- [x] Trocar links assinados por leitura autenticada dos materiais
+- [x] Executar testes e conferir as políticas aplicadas — 44 testes passaram; verificações básicas sem alertas
+- [x] Atualizar somente os três alertas selecionados
+
 ## Demais vulnerabilidades de dependências
 
 - [x] Corrigir react-router-dom (7.18.5), as dependências vulneráveis de comunicação e gráficos e zod (4.6.6)

@@ -502,6 +502,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_active_seller: { Args: Record<PropertyKey, never>; Returns: boolean }
       slugify: { Args: { input: string }; Returns: string }
     }
     Enums: {

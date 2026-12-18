@@ -15,6 +15,13 @@
       "when": 1797475580863,
       "tag": "0001_secure_enrollment_notifications_and_selected_access",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797554130521,
+      "tag": "0002_protect_enrollment_price_and_active_seller_access",
+      "breakpoints": true
     }
   ]
 }

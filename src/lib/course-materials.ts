@@ -18,7 +18,9 @@ export function materialPath(stored: string): string {
 }
 
 export async function materialUrl(stored: string): Promise<string> {
-  const { data, error } = await supabase.storage.from("curso-materiais").createSignedUrl(materialPath(stored), 300);
-  if (error || !data?.signedUrl) throw new Error("Não foi possível abrir o material");
-  return data.signedUrl;
+  // Each opening performs an authenticated read subject to current access policies.
+  // Never issue a bearer link that continues authorizing new requests after removal.
+  const { data, error } = await supabase.storage.from("curso-materiais").download(materialPath(stored));
+  if (error || !data) throw new Error("Não foi possível abrir o material");
+  return URL.createObjectURL(data);
 }

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const { createSignedUrl } = vi.hoisted(() => ({ createSignedUrl: vi.fn() }));
-vi.mock("@/integrations/supabase/client", () => ({ supabase: { storage: { from: () => ({ createSignedUrl }) } } }));
+const { download } = vi.hoisted(() => ({ download: vi.fn() }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { storage: { from: () => ({ download }) } } }));
 import { materialPath, materialUrl } from "@/lib/course-materials";
 
 describe("private course materials", () => {
@@ -14,13 +14,23 @@ describe("private course materials", () => {
   it.each(["https://evil.example/file.pdf", "../file.pdf", "/file.pdf", "curso/../file.pdf"])("rejects invalid material %s", (path) => {
     expect(() => materialPath(path)).toThrow();
   });
-  it("requests an authorized five-minute download URL", async () => {
-    createSignedUrl.mockResolvedValueOnce({ data: { signedUrl: "signed-download" }, error: null });
-    await expect(materialUrl("curso/file.pdf")).resolves.toBe("signed-download");
-    expect(createSignedUrl).toHaveBeenCalledWith("curso/file.pdf", 300);
+  it("downloads with current authorization rather than issuing a signed link", async () => {
+    const blob = new Blob(["material"], { type: "application/pdf" });
+    const createObjectURL = vi.fn(() => "blob:local-material");
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL }));
+    download.mockResolvedValueOnce({ data: blob, error: null });
+    await expect(materialUrl("curso/file.pdf")).resolves.toBe("blob:local-material");
+    expect(download).toHaveBeenCalledWith("curso/file.pdf");
+    expect(createObjectURL).toHaveBeenCalledWith(blob);
   });
   it("does not fall back to a public URL when authorization fails", async () => {
-    createSignedUrl.mockResolvedValueOnce({ data: null, error: new Error("denied") });
+    download.mockResolvedValueOnce({ data: null, error: new Error("denied") });
+    await expect(materialUrl("curso/file.pdf")).rejects.toThrow();
+  });
+  it("rechecks access on the next opening after seller removal", async () => {
+    download.mockResolvedValueOnce({ data: new Blob(["material"]), error: null });
+    await materialUrl("curso/file.pdf");
+    download.mockResolvedValueOnce({ data: null, error: new Error("removed") });
     await expect(materialUrl("curso/file.pdf")).rejects.toThrow();
   });
 });
