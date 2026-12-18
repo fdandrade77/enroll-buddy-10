@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { buildSafeCsv } from "@/lib/csv";
+import { enrollmentExportCsv, readExportPages } from "@/lib/enrollment-export";
 import { supabase } from "@/integrations/supabase/client";
 import { StatCard } from "@/components/StatCard";
 import { FileText, CheckCircle, XCircle, DollarSign, TrendingUp, ClipboardList, Receipt, Trash2, Users, UserCheck, ArrowUpDown } from "lucide-react";
@@ -32,6 +32,7 @@ export default function AdminDashboard() {
   const [dataInicio, setDataInicio] = useState("");
   const [dataFim, setDataFim] = useState("");
   const [showResults, setShowResults] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [sortField, setSortField] = useState<string>("");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const [trafegoMes, setTrafegoMes] = useState<Record<string, string>>({});
@@ -138,47 +139,38 @@ export default function AdminDashboard() {
     fetchData();
   };
 
-  const exportCSV = () => {
-    const headers = ["Nome", "Número da parcela paga", "Valor da parcela paga", "Desconto"];
-    const rows: (string | number)[][] = [];
-    filtered.forEach((m) => {
-      const parcelas = comissoesParcelas
-        .filter((p) => p.matricula_id === m.id && p.status === "pago")
-        .sort((a, b) => a.numero_parcela - b.numero_parcela);
-
-      const qtd = m.quantidade_parcelas ?? m.cursos?.max_parcelas ?? 1;
-      const valorOriginal = Number(m.cursos?.valor_total ?? m.valor_total);
-      const valorCobrado = Number(m.valor_total);
-      const descontoParcela =
-        valorOriginal > valorCobrado ? (valorOriginal - valorCobrado) / qtd : 0;
-
-      if (m.tipo_pagamento === "a_vista") {
-        if (m.status === "pago") {
-          rows.push([
-            m.nome_completo,
-            1,
-            Number(m.valor_total).toFixed(2),
-            descontoParcela > 0 ? descontoParcela.toFixed(2) : "",
-          ]);
-        }
-      } else {
-        parcelas.forEach((p) => {
-          rows.push([
-            m.nome_completo,
-            p.numero_parcela,
-            Number(p.valor_parcela_curso).toFixed(2),
-            descontoParcela > 0 ? descontoParcela.toFixed(2) : "",
-          ]);
-        });
+  const exportCSV = async () => {
+    setExporting(true);
+    try {
+      const allMatriculas = await readExportPages<any>((from, to) => {
+        let query = supabase.from("matriculas").select("*, cursos(valor_total, max_parcelas)").order("id");
+        if (filtroVendedor !== "all") query = query.eq("vendedor_id", filtroVendedor);
+        if (filtroCurso !== "all") query = query.eq("curso_id", filtroCurso);
+        if (filtroStatus !== "all") query = query.eq("status", filtroStatus as "pago" | "nao_pago");
+        if (dataInicio) query = query.gte("criado_em", dataInicio);
+        if (dataFim) query = query.lte("criado_em", dataFim + "T23:59:59");
+        return query.range(from, to);
+      });
+      const parcelas: any[] = [];
+      for (let i = 0; i < allMatriculas.length; i += 100) {
+        const ids = allMatriculas.slice(i, i + 100).map((m) => m.id);
+        parcelas.push(...await readExportPages<any>((from, to) =>
+          supabase.from("comissoes_parcelas").select("*").in("matricula_id", ids).eq("status", "pago").order("id").range(from, to),
+        ));
       }
-    });
-
-    const csv = buildSafeCsv([headers, ...rows]);
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = "matriculas.csv";
-    link.click();
+      const csv = enrollmentExportCsv(allMatriculas, parcelas);
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "matriculas.csv";
+      link.click();
+      URL.revokeObjectURL(url);
+      toast.success(`${allMatriculas.length} matrículas exportadas`);
+    } catch {
+      toast.error("Não foi possível exportar a lista completa. Tente novamente.");
+    } finally {
+      setExporting(false);
+    }
   };
 
   const generateParcelas = async (m: any) => {
@@ -535,7 +527,7 @@ export default function AdminDashboard() {
 
       <div className="flex justify-end gap-3">
         <Button onClick={() => setShowResults(true)}>Filtrar</Button>
-        <Button variant="outline" onClick={exportCSV} disabled={!showResults}>Exportar CSV</Button>
+        <Button variant="outline" onClick={exportCSV} disabled={!showResults || exporting}>{exporting ? "Exportando..." : "Exportar CSV"}</Button>
       </div>
 
       {showResults && (
