@@ -1,5 +1,11 @@
 # Roadmap
 
+## Dependências apontadas pela hospedagem
+
+- [x] Atualizar as versões vulneráveis de Vite e cross-spawn e eliminar o tinypool vulnerável
+- [x] Validar testes, compilação e acesso à entrada e matrícula pública — 30 testes passaram
+- [x] Conferir os arquivos de dependências usados na hospedagem — sem alertas para os três pacotes no relatório npm; outros pacotes permanecem fora deste pedido
+
 - [x] Restaurar a notificação de nova matrícula pelo Resend
 - [x] Implantar e validar a função de envio
 - [x] Validar os registros DNS do Resend no Registro.br
