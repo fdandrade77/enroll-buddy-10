@@ -1,5 +1,12 @@
 # Roadmap
 
+## Demais vulnerabilidades de dependências
+
+- [x] Corrigir react-router-dom (7.18.5), as dependências vulneráveis de comunicação e gráficos e zod (4.6.6)
+- [x] Conferir todas as versões resolvidas — nenhuma vulnerabilidade conhecida nas 50 dependências de produção
+- [x] Validar compilação, 30 testes e navegação pública após as atualizações
+- [ ] Resolver alertas moderados indiretos de drizzle-kit e @tailwindcss/typography — aguardam versões estáveis compatíveis que deixem de incluir esbuild 0.18 e postcss-selector-parser 6.0.10; não forçar versões, adotar pré-lançamento ou rebaixar a ferramenta de estilos
+
 ## Dependências apontadas pela hospedagem
 
 - [x] Atualizar as versões vulneráveis de Vite e cross-spawn e eliminar o tinypool vulnerável

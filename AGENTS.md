@@ -6,3 +6,4 @@
 # Toolchain
 
 - Keep Vite on a patched 6.x release and Vitest on 4.1 or newer compatible releases; this removes the vulnerable Vite 5 and legacy tinypool dependency without changing the SPA architecture.
+- Use patched React Router 7 releases with the existing BrowserRouter and declarative Routes; this fixes dependency advisories without replacing the application's routing architecture.
