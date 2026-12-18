@@ -1,5 +1,12 @@
 # Roadmap
 
+## Publicação na Hostinger
+
+- [x] Impedir a geração de arquivos sem configuração válida de conexão
+- [x] Gerar e testar o pacote de produção com a configuração atual e as rotas de entrada e matrícula — 59 testes passaram; a versão compilada abriu entrada, matrícula e atualização de página sem erros
+- [x] Preparar o ZIP pronto para envio à Hostinger, com index.html, assets e .htaccess e sem credenciais privadas
+- [ ] Substituir os arquivos publicados na Hostinger — depende do acesso do usuário à hospedagem; pacote corrigido entregue
+
 ## Comissão fixa por venda
 
 - [x] Contar comissão fixa em toda venda, independentemente do pagamento, mantendo percentual por pagamento e tráfego mensal
