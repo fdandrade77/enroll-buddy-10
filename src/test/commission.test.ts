@@ -1,0 +1,32 @@
+import { describe, expect, it } from "vitest";
+import { enrollmentCommission, enrollmentInstallmentValue } from "@/lib/commission";
+
+const enrollment = (status: string, modelo = "parcelado") => ({
+  status,
+  tipo_pagamento: "parcelado",
+  valor_total: 1920,
+  quantidade_parcelas: 10,
+  cursos: { comissao_primeira_parcela: 150 },
+  vendedores: { modelo_comissao: modelo, comissao_percentual: 15 },
+});
+
+describe("commission from the enrollment payment button", () => {
+  it("adds 15% of one installment when a percentage enrollment is paid", () => {
+    expect(enrollmentCommission(enrollment("pago"))).toBe(28.8);
+  });
+
+  it("gives no commission when the enrollment is not paid", () => {
+    expect(enrollmentCommission(enrollment("nao_pago"))).toBe(0);
+    expect(enrollmentCommission(enrollment("nao_pago", "fixo"))).toBe(0);
+  });
+
+  it("uses the fixed course commission for a paid fixed-model enrollment", () => {
+    expect(enrollmentCommission(enrollment("pago", "fixo"))).toBe(150);
+  });
+
+  it("uses the full amount for a cash payment", () => {
+    const cash = { ...enrollment("pago"), tipo_pagamento: "a_vista", quantidade_parcelas: null };
+    expect(enrollmentInstallmentValue(cash)).toBe(1920);
+    expect(enrollmentCommission(cash)).toBe(288);
+  });
+});

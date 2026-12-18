@@ -47,7 +47,7 @@ export function AdminLayout() {
       {isMobile && sidebarOpen && (
         <div className="fixed inset-0 bg-black/50 z-40" onClick={() => setSidebarOpen(false)} />
       )}
-      <aside className={`${isMobile ? `fixed inset-y-0 left-0 z-50 w-64 transform transition-transform duration-300 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}` : "w-64"} bg-sidebar text-sidebar-foreground flex flex-col`}>
+      <aside className={`${isMobile ? `fixed inset-y-0 left-0 z-50 w-64 transform transition-transform duration-300 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}` : "w-56 shrink-0"} bg-sidebar text-sidebar-foreground flex flex-col`}>
         <div className="p-6 border-b border-sidebar-border flex items-center justify-between">
           <div>
             <h1 className="text-lg font-bold text-sidebar-primary-foreground">Painel Admin</h1>
@@ -75,7 +75,7 @@ export function AdminLayout() {
           </button>
         </div>
       </aside>
-      <main className="flex-1 bg-background overflow-auto">
+      <main className="flex-1 min-w-0 bg-background overflow-auto">
         {isMobile && (
           <header className="sticky top-0 z-30 bg-background border-b border-border px-4 py-3 flex items-center gap-3">
             <button onClick={() => setSidebarOpen(true)} className="text-foreground"><Menu className="h-6 w-6" /></button>

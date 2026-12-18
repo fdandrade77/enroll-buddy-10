@@ -1,5 +1,13 @@
 # Roadmap
 
+## Fechamento simplificado por matrícula paga
+
+- [x] Mover o fechamento para logo abaixo dos filtros e reduzir o menu lateral administrativo
+- [x] Calcular uma comissão imediata por matrícula paga e zero para matrícula não paga
+- [x] Remover os controles de parcelas de comissão, despesas e tráfego do fechamento
+- [x] Alinhar a visão do vendedor e a exportação à nova regra, preservando os registros históricos
+- [x] Validar testes, compilação e comportamento no painel — 49 testes e simulação do botão, layout e CSV passaram
+
 ## Três alertas de preço e acesso selecionados
 
 - [x] Derivar o preço de novas matrículas públicas do curso, preservando descontos administrativos e registros existentes
